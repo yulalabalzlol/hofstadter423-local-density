@@ -1,6 +1,6 @@
 # Hofstadter consecutive-sum sequence — local-density bootstrap
 
-**Status: research draft for independent review, 5 December 2026.** This is an AI-assisted research artifact, not a published theorem announcement, peer-reviewed paper, or resolution of Erdős Problem #423. Authorship is not finalized.
+**Status: research draft for independent review, 5 December 2026.** not a published theorem announcement, peer-reviewed paper, or resolution of Erdős Problem #423. Authorship is not finalized.
 
 The proposed result is `a_n = O_epsilon(n^(sqrt(2)+epsilon))` for every positive epsilon, using a previously established `O(n^1.7)` bound. The preserved V9 Lean file formalizes the implication from the greedy rule and that external starting estimate; the operator reported a clean axiom audit on 5 December 2026. Independent reproduction and novelty review are outstanding.
 
