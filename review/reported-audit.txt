@@ -1,0 +1,27 @@
+Selected verbatim lines from the operator's V9 diagnostic output supplied in the conversation, 5 December 2026. This is an excerpt, not an independent or complete log. The operator also reported linter warnings; none of the reported audited theorems included sorryAx.
+
+"HOFSTADTER V9 WINDOW REPAIR - START"
+'Hofstadter423.fixed_point' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.finite_collision_count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.finite_local_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.global_of_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.elementary_iteration' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.prefix_lower_from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.prefix_upper_from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.high_window_suffix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.prefix_spacing_from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.finite_scale_budget' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.dyadic_log_power' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.window_power_from_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.choose_scale_exponents' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.small_prefix_floor' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.scale_selection_from_window' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.scale_selection' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hofstadter423.elementary_from_published' depends on axioms: [propext, Classical.choice, Quot.sound]
+Hofstadter423.elementary_from_published {a S : ℕ → ℕ} (h : Greedy a S) (hpub : GlobalPower a (17 / 10)) :
+  ElementaryTarget a
+def Hofstadter423.GlobalPower : (ℕ → ℕ) → ℝ → Prop :=
+fun a p => ∃ C, 0 < C ∧ ∀ (n : ℕ), ↑(a n) ≤ C * (↑n + 1).rpow p
+def Hofstadter423.ElementaryTarget : (ℕ → ℕ) → Prop :=
+fun a => ∀ (ε : ℝ), 0 < ε → ∃ C, 0 < C ∧ ∀ (n : ℕ), ↑(a n) ≤ C * (↑n + 1).rpow (√2 + ε)
+"HOFSTADTER V9 WINDOW REPAIR - END"

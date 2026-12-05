@@ -1,0 +1,135 @@
+\documentclass[11pt]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage[margin=1in]{geometry}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\usepackage{microtype}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newcommand{\A}{\mathcal A}
+\newcommand{\N}{\mathbb N}
+\title{A local-density bootstrap for the\\Hofstadter consecutive-sum sequence}
+\author{Research draft for independent mathematical review\\\small Authorship and affiliation to be finalized after human review}
+\date{5 December 2026 \quad\textbar\quad Version 0.2}
+\begin{document}
+\maketitle
+\begin{center}\small\textbf{Review draft --- not a published or independently refereed result.}\end{center}
+\begin{abstract}
+Let $(a_n)$ be the greedy consecutive-sum sequence beginning with $1,2$ (Erd\H{o}s Problem 423). We present a local counting bootstrap that yields $a_n\ll_\varepsilon n^{\sqrt{2}+\varepsilon}$ for each $\varepsilon>0$, starting from the previously established estimate $a_n\ll n^{17/10}$. The argument bounds multiplicities of differences between two separated blocks of prefix sums and improves a local-density exponent by an explicit rational map. A companion Lean 4 formalization checks the implication from the starting estimate to the stated bound, according to the project operator's reported axiom audit. The external starting theorem is not formalized in that file. Novelty and independent reproduction remain to be assessed.
+\end{abstract}
+\section{Introduction}
+Set $a_1=1$, $a_2=2$, and let $a_n$, for $n\ge3$, be the least integer greater than $a_{n-1}$ expressible as a sum of at least two consecutive earlier terms. This is OEIS A005243 and the sequence in Erd\H{o}s Problem 423 \cite{bloom,oeis}. Tang \cite[Theorem 6 and Section 6.2]{tang} established a polynomial upper bound, with the later refinement reported there giving exponent $688/413+\varepsilon$. In particular $a_n\ll n^{17/10}$. The question whether $a_n=n+o(n)$ remains distinct from the upper-bound question treated here.
+\begin{theorem}\label{thm:main}
+For every $\varepsilon>0$, there exists $C_\varepsilon>0$ such that
+\[a_n\le C_\varepsilon n^{\sqrt{2}+\varepsilon}\qquad(n\ge1).\]
+\end{theorem}
+The proof below uses Tang's upper bound only to initiate a local-density estimate. All subsequent counting and iteration are elementary. The main point is to exploit unequal scales of prefix-sum differences, rather than apply a general difference-set estimate to one set of prefix sums.
+
+\section{Greedy closure and a collision estimate}
+Write $S_0=0$, $S_j=\sum_{k=1}^j a_k$, and $\A=\{a_n:n\ge1\}$. The sequence is well-defined: the last two existing terms always supply an admissible candidate. It is strictly increasing, so $a_n\ge n$ and $S_j\ge j(j+1)/2$.
+\begin{lemma}[Closure]\label{lem:closure}
+Every positive difference $S_j-S_i$, $0\le i<j$, belongs to $\A$.
+\end{lemma}
+\begin{proof}
+For $j=i+1$ this is just a term of the sequence. Otherwise let $t=S_j-S_i>a_j$. If $t$ were absent, choose the first $n$ with $a_n>t$, which exists since $a_n\ge n$. We have $n>j$ and $a_{n-1}<t<a_n$. The block defining $t$ was available when $a_n$ was selected, contrary to minimality.
+\end{proof}
+
+For integer $x\ge1$ let $D(x)=|\A\cap[x/2,x]|$. Choose integers $M<L$, $J\ge1$, and $T\ge1$ with $a_{L+1}\ge T$. Consider the $J(M+1)$ pairs defining the values
+\[S_{L+u}-S_i,\qquad 0\le u<J,\quad 0\le i\le M.\]
+\begin{lemma}[Finite counting]\label{lem:count}
+If all these differences belong to $[x/2,x]$, then
+\[D(x)\ge J(M+1)-(M+1)^2\left(\left\lfloor\frac{S_M}{T}\right\rfloor+1\right).\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:closure}, every difference is a sequence term. For each distinct difference retain the pair with the smallest $u$; for fixed $u$ its $i$ is unique. For any other pair $(u,i)$ choose an earlier representative $(v,i')$ of the same value. Then $d=u-v>0$ and
+\[S_{L+v+d}-S_{L+v}=S_i-S_{i'}\le S_M.\]
+The left side is at least $dT$, so $d\le S_M/T$. For each fixed $d>0$, the function $v\mapsto S_{L+v+d}-S_{L+v}$ is strictly increasing, since the $a_k$ are strictly increasing. Thus the triple $(i,i',d)$ identifies at most one discarded pair. There are at most $(M+1)^2\lfloor S_M/T\rfloor$ such triples; the slightly weaker displayed estimate follows. Subtracting discarded pairs from the total proves the assertion.
+\end{proof}
+
+\section{Local-density bootstrap}
+For $p>1$ let $\mathcal P(p)$ denote the property that $D(x)\gg x^{1/p}$ for all sufficiently large integers $x$. Constants in this section may depend on the assumed property and the fixed exponents.
+\begin{lemma}[Prefix growth and spacing]\label{lem:prefix}
+If $\mathcal P(p)$ holds, then
+\[a_n\ll n^p,\qquad S_M\ll (M+1)^{p+1},\qquad
+ a_{j+1}\ll x^{p/(p+1)}\quad\text{whenever }S_j\le x.\]
+\end{lemma}
+\begin{proof}
+Since $D(a_n)\le n$, the local estimate gives the first bound (adjust constants for a finite initial segment). Summing yields the second. For sufficiently large $n$, the mass of the $D(a_n)$ sequence terms in $[a_n/2,a_n]$ implies
+\[S_n\ge \tfrac12 a_nD(a_n)\gg a_n^{1+1/p}.\]
+For $j\ge1$ we have $a_{j+1}\le2a_j$: for $j\ge2$ the sum $a_{j-1}+a_j$ is an admissible candidate, while the initial case is direct. Hence $S_{j+1}\le3S_j$ for $j\ge1$. Apply the mass estimate at $n=j+1$ and use $S_j\le x$. Small indices, including $j=0$, are absorbed into the constant.
+\end{proof}
+
+\begin{lemma}[High-window selection]\label{lem:window}
+Assume $\mathcal P(p)$. For every sufficiently large integer $x$, there exist $L,J,T\ge1$ satisfying
+\[\tfrac34x\le S_L\le S_{L+J}\le x,\qquad a_{L+1}\ge T,\]
+\[JT\gg x/\log x,\qquad J\gg x^{1/(p+1)}/\log x.\]
+\end{lemma}
+\begin{proof}
+By Lemma~\ref{lem:prefix}, prefix gaps with left endpoint at most $x$ are $O(x^t)$, where $t=p/(p+1)<1$. Let $l$ be the first index with $S_l\ge3x/4$ and $r$ the last with $S_r\le x$. The gaps crossing the two window boundaries are $O(x^t)$, so $S_r-S_l\ge x/4-O(x^t)\gg x$ and $N=r-l>0$. Put $B=\max_{0\le i<N}(N-i)a_{l+i+1}$. Since $a_{l+i+1}\le B/(N-i)$,
+\[S_r-S_l=\sum_{i=0}^{N-1}a_{l+i+1}\le B\sum_{m=1}^N\frac1m\le B(1+\log N).\]
+As $N\le x$, we have $B\gg x/\log x$. At a maximizing index $i$, set $L=l+i$, $J=N-i$ and $T=a_{L+1}$. This gives the window and area bounds. The spacing estimate $T\ll x^t$ gives the claimed lower bound for $J$.
+\end{proof}
+
+\begin{proposition}[Bootstrap]\label{prop:boot}
+If $p,q>1$, $\mathcal P(p)$ holds, and
+\[\frac1q<\frac1{p+1}+\frac1{p+2},\]
+then $\mathcal P(q)$ holds.
+\end{proposition}
+\begin{proof}
+Choose $b>0$ with $b<1/(p+2)$ and $1/q<b+1/(p+1)$, possible by the strict inequality. Use Lemma~\ref{lem:window} and set $M=\lfloor x^b\rfloor$. Then $S_M\ll x^{b(p+1)}=o(x)$, so eventually $S_M\le x/4$ and $M<L$ by strict monotonicity of the prefix sums. Each selected difference lies in $[x/2,x]$. The error in Lemma~\ref{lem:count}, divided by $J(M+1)$, is at most
+\[\frac{(M+1)S_M}{JT}+\frac{M+1}{J}
+\ll x^{b(p+2)-1}\log x+x^{b-1/(p+1)}\log x=o(1).\]
+Consequently $D(x)\gg J(M+1)\gg x^{b+1/(p+1)}/\log x\gg x^{1/q}$. This proves the claimed property with a fixed positive constant and a sufficiently large cutoff.
+\end{proof}
+
+\section{Initialization and iteration}
+Tang's estimate \cite[Theorem 6 and Section 6.2]{tang} implies $a_n\ll n^{17/10}$. Because $S_j\ge j(j+1)/2$, the spacing $a_{j+1}$ when $S_j\le x$ is $O(x^{17/20})$ (the case $j=0$ is harmless). Consider the prefix sums in $[x/2,x]$. Their total span is at least $x/2-O(x^{17/20})$, and consecutive gaps are $O(x^{17/20})$. There are therefore $\gg x^{3/20}$ such prefix sums. Each is a sequence term by Lemma~\ref{lem:closure}. In particular $\mathcal P(10)$ holds.
+
+\clearpage
+\subsection{Why the exponent is $\sqrt{2}$}
+The exponent arises from the balance between the number of available pairs and the number of collisions, not from the starting estimate. Indeed, the window lemma supplies $J\gg x^{1/(p+1)}/\log x$ and $JT\gg x/\log x$. For $M=\lfloor x^b\rfloor$, the relative collision error is bounded by
+\[
+ O\!\left(x^{b(p+2)-1}\log x+x^{b-1/(p+1)}\log x\right).
+\]
+To make this tend to zero it suffices to take $b<1/(p+2)$. Since $p+2>p+1$, this also implies $b<1/(p+1)$. The achievable density exponent approaches
+\[
+ \frac{1}{p+1}+\frac{1}{p+2}=\frac{2p+3}{(p+1)(p+2)}.
+\]
+Thus the corresponding limiting growth-exponent map is
+\[
+ F(p)=\frac{(p+1)(p+2)}{2p+3}.
+\]
+Proposition~\ref{prop:boot} proves $\mathcal P(q)$ for every $q>F(p)$ with $q>1$; it does not assert the endpoint $q=F(p)$. An improvement over $p$ is possible precisely when $F(p)<p$. For $p>1$, this is equivalent to
+\begin{align*}
+ (p+1)(p+2)&<p(2p+3),\\
+ p^2+3p+2&<2p^2+3p,\\
+ 2&<p^2.
+\end{align*}
+In particular the positive fixed point is determined by
+\[
+ F(r)=r\quad\Longleftrightarrow\quad r^2=2,
+ \qquad \boxed{r=\sqrt{2}}.
+\]
+This identifies the threshold of this particular bootstrap; it does not assert that the sequence itself has growth exponent $\sqrt2$.
+
+\subsection{Convergence to the threshold}
+For $p>r$,
+\[p-F(p)=\frac{p^2-2}{2p+3}>0.\]
+Moreover $F'(p)=(2p^2+6p+5)/(2p+3)^2>0$ for $p>0$, so $F(p)>F(r)=r$ when $p>r$. Start at $p_0=10$ and recursively put $p_{k+1}=(p_k+F(p_k))/2$. This strictly interior choice respects the strict inequality in the bootstrap. Then $r<p_{k+1}<p_k$ and $\mathcal P(p_k)$ holds by induction. The limit exists; continuity and the recurrence force it to be $r$. For any $\varepsilon>0$, choose a finite $k$ with $p_k<r+\varepsilon$ and apply Lemma~\ref{lem:prefix}. This proves Theorem~\ref{thm:main}. No uniform control of constants across iterations is needed, and the endpoint $O(n^{\sqrt2})$ is not asserted.
+
+\clearpage
+\section{Scope and formal verification}
+The attached Lean file uses zero-based terms $a(0)=1,a(1)=2$ and prefix sums $S(j)=\sum_{i<j}a(i)$. Its predicate \texttt{Greedy a S} imposes strict increase, both seeds, the prefix recursion, representation of each later term and minimality among admissible blocks. These conditions agree with the one-based rule under the shift $a(i)=a_{i+1}$. The central declaration is \texttt{Hofstadter423.elementary\_from\_published}. It proves \texttt{ElementaryTarget a} given \texttt{Greedy a S} and \texttt{GlobalPower a (17/10)}. The reported audit lists only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; no \texttt{sorryAx} was reported. This is a check of the stated implication, not a machine proof of the external theorem, nor an independent verification of the project operator's log. The ordinary proof here uses a harmonic-sum suffix bound in place of the formally proved dyadic version. The file also contains conditional energy results, which are not claims of this note.
+
+The exponent $\sqrt2$ is below the explicit exponents in Tang's November revision. An additional general convex-difference-set bound of Cushman, Demeter and Wu \cite{cdw} gives $5/3-\eta$ as the difference-set exponent; using Tang's transfer in Section 5 gives a sequence exponent arbitrarily close to $3/2$. Neither comparison establishes priority. A broader search of recent manuscripts and discussion archives is still required. The original density-one conjecture is not proved.
+
+\paragraph{Acknowledgments and contribution statement.} ChatGPT substantially assisted the derivation, Lean formalization and drafting. The project operator directed the investigation and ran the reported Lean checks. Authorship and independent mathematical review remain pending.
+
+\begin{thebibliography}{9}
+\bibitem{bloom} T. F. Bloom, Erd\H{o}s Problem 423, \url{https://www.erdosproblems.com/423}.
+\bibitem{oeis} OEIS Foundation, Sequence A005243, \url{https://oeis.org/A005243}.
+\bibitem{tang} Q. Tang, \emph{The Hofstadter consecutive-sum sequence omits infinitely many positive integers}, arXiv:2603.09939v3, 17 November 2026, \url{https://arxiv.org/abs/2603.09939v3}.
+\bibitem{cdw} A. Cushman, C. Demeter and S. Wu, \emph{Near optimal three-fold additive energy bound for points on convex curves}, arXiv:2608.12316v3, August 2026, \url{https://arxiv.org/abs/2608.12316v3}.
+\end{thebibliography}
+\end{document}
