@@ -1,0 +1,5 @@
+.lake/
+*.olean
+*.ilean
+lean-audit.log
+__pycache__/
