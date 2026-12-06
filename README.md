@@ -1,5 +1,7 @@
 # Hofstadter consecutive-sum sequence — local-density bootstrap
 
+[![Lean verification](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/workflows/lean.yml)
+
 **Status: research draft for independent review, 5 December 2026.** not a published theorem announcement, peer-reviewed paper, or resolution of Erdős Problem #423. Authorship is not finalized.
 
 The proposed result is `a_n = O_epsilon(n^(sqrt(2)+epsilon))` for every positive epsilon, using a previously established `O(n^1.7)` bound. The preserved V9 Lean file formalizes the implication from the greedy rule and that external starting estimate; the operator reported a clean axiom audit on 5 December 2026. Independent reproduction and novelty review are outstanding.
@@ -15,10 +17,14 @@ The proposed result is `a_n = O_epsilon(n^(sqrt(2)+epsilon))` for every positive
 
 ## Reproduce the Lean audit
 
-1. Open https://live.lean-lang.org/ and choose a Mathlib-enabled environment.
-2. Paste the entire `.lean` file. Inspect all diagnostics, including the end marker.
-3. In particular, check `#print axioms Hofstadter423.elementary_from_published` and `#print Hofstadter423.ElementaryTarget`. The expected dependency list is `propext, Classical.choice, Quot.sound` (no `sorryAx`).
-4. Record the exact Lean and Mathlib versions and rerun independently. The V9 version was not captured in the provided output, so no pinned reproducible build is claimed yet.
+With elan, Python 3 and sha256sum installed on Linux, run these commands from the repository root:
+
+```sh
+lake exe cache get
+bash scripts/verify.sh
+```
+
+The repository pins Lean in `lean-toolchain` and Mathlib and its transitive dependencies in `lake-manifest.json`. The script compiles the entire V9 file, saves the compiler output to `lean-audit.log`, and checks all 40 explicit axiom reports. It rejects `sorryAx` and any axiom outside `propext`, `Classical.choice`, and `Quot.sound`.
 
 The final theorem takes `Greedy a S` and `GlobalPower a (17/10)` as arguments. Tang's external theorem supplies the latter; it is not proved in Lean here. The stronger energy-assisted result in the file remains conditional on an unproved bridge and is not claimed by this manuscript.
 
