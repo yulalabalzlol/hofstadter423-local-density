@@ -4,7 +4,7 @@
 
 **Status: research draft for independent review, 5 December 2026.** not a published theorem announcement, peer-reviewed paper, or resolution of Erdős Problem #423. Authorship is not finalized.
 
-The proposed result is `a_n = O_epsilon(n^(sqrt(2)+epsilon))` for every positive epsilon, using a previously established `O(n^1.7)` bound. The preserved V9 Lean file formalizes the implication from the greedy rule and that external starting estimate; the operator reported a clean axiom audit on 5 December 2026. Independent reproduction and novelty review are outstanding.
+The proposed result is `a_n = O_epsilon(n^(sqrt(2)+epsilon))` for every positive epsilon, using a previously established `O(n^1.7)` bound. The preserved V9 Lean file formalizes the implication from the greedy rule and that external starting estimate; the operator reported a clean axiom audit on 5 December 2026. GitHub Actions independently compiled V9 and verified all 40 reports. The standard-definition bridge and its remaining assumption are documented in [the verification notes](review/verification.md). Novelty review remains open.
 
 ## Contents
 
@@ -20,13 +20,18 @@ The proposed result is `a_n = O_epsilon(n^(sqrt(2)+epsilon))` for every positive
 With elan, Python 3 and sha256sum installed on Linux, run these commands from the repository root:
 
 ```sh
+set -e
 lake exe cache get
 bash scripts/verify.sh
+lake env lean lean/Hofstadter423_Bridge.lean > bridge-audit.log 2>&1
+python3 scripts/check_bridge.py bridge-audit.log
 ```
 
 The repository pins Lean in `lean-toolchain` and Mathlib and its transitive dependencies in `lake-manifest.json`. The script compiles the entire V9 file, saves the compiler output to `lean-audit.log`, and checks all 40 explicit axiom reports. It rejects `sorryAx` and any axiom outside `propext`, `Classical.choice`, and `Quot.sound`.
 
-The final theorem takes `Greedy a S` and `GlobalPower a (17/10)` as arguments. Tang's external theorem supplies the latter; it is not proved in Lean here. The stronger energy-assisted result in the file remains conditional on an unproved bridge and is not claimed by this manuscript.
+The standard one-based conclusion takes `Erdos423.IsHofstadterSeq b` and the external estimate `TangBound b`. The bridge constructs the greedy sequence and proves its uniqueness on positive indices.
+
+The V9 theorem takes `Greedy a S` and `GlobalPower a (17/10)` as arguments. Tang's external theorem supplies the latter; it is not proved in Lean here. The stronger energy-assisted result in the file remains conditional on an unproved bridge and is not claimed by this manuscript.
 
 ## Attribution and AI disclosure
 

@@ -1,6 +1,6 @@
 name = "hofstadter423"
 version = "0.1.0"
-defaultTargets = ["Hofstadter423_V9_WindowRepair"]
+defaultTargets = ["Hofstadter423_V9_WindowRepair", "Hofstadter423_Bridge"]
 
 [[require]]
 name = "mathlib"
@@ -9,4 +9,8 @@ rev = "0c200c9b54fe785fbaeea52be8f47c60245788bc"
 
 [[lean_lib]]
 name = "Hofstadter423_V9_WindowRepair"
+srcDir = "lean"
+
+[[lean_lib]]
+name = "Hofstadter423_Bridge"
 srcDir = "lean"
