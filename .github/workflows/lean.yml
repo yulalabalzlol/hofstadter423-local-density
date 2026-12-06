@@ -25,3 +25,8 @@ jobs:
       - name: Compile V9 and verify axiom audits
         shell: bash
         run: bash scripts/verify.sh
+      - name: Compile and audit the standard-definition bridge
+        shell: bash
+        run: |
+          lake env lean lean/Hofstadter423_Bridge.lean 2>&1 | tee "$RUNNER_TEMP/bridge.log"
+          python3 scripts/check_bridge.py "$RUNNER_TEMP/bridge.log"
