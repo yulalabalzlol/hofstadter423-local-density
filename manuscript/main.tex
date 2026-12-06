@@ -11,12 +11,12 @@
 \newcommand{\N}{\mathbb N}
 \title{A local-density bootstrap for the\\Hofstadter consecutive-sum sequence}
 \author{Research draft for independent mathematical review\\\small Authorship and affiliation to be finalized after human review}
-\date{5 December 2026 \quad\textbar\quad Version 0.2}
+\date{6 December 2026 \quad\textbar\quad Version 0.3}
 \begin{document}
 \maketitle
 \begin{center}\small\textbf{Review draft --- not a published or independently refereed result.}\end{center}
 \begin{abstract}
-Let $(a_n)$ be the greedy consecutive-sum sequence beginning with $1,2$ (Erd\H{o}s Problem 423). We present a local counting bootstrap that yields $a_n\ll_\varepsilon n^{\sqrt{2}+\varepsilon}$ for each $\varepsilon>0$, starting from the previously established estimate $a_n\ll n^{17/10}$. The argument bounds multiplicities of differences between two separated blocks of prefix sums and improves a local-density exponent by an explicit rational map. A companion Lean 4 formalization checks the implication from the starting estimate to the stated bound, according to the project operator's reported axiom audit. The external starting theorem is not formalized in that file. Novelty and independent reproduction remain to be assessed.
+Let $(a_n)$ be the greedy consecutive-sum sequence beginning with $1,2$ (Erd\H{o}s Problem 423). We present a local counting bootstrap that yields $a_n\ll_\varepsilon n^{\sqrt{2}+\varepsilon}$ for each $\varepsilon>0$, starting from the previously established estimate $a_n\ll n^{17/10}$. The argument bounds multiplicities of differences between two separated blocks of prefix sums and improves a local-density exponent by an explicit rational map. A Lean 4 formalization connects the one-based definition to the bootstrap, proves existence and uniqueness on positive indices, and takes Tang's Theorem~6 as its external analytic input. An independent GitHub Actions run compiled the original proof and verified all 40 of its axiom reports. Novelty and independent mathematical review remain open.
 \end{abstract}
 \section{Introduction}
 Set $a_1=1$, $a_2=2$, and let $a_n$, for $n\ge3$, be the least integer greater than $a_{n-1}$ expressible as a sum of at least two consecutive earlier terms. This is OEIS A005243 and the sequence in Erd\H{o}s Problem 423 \cite{bloom,oeis}. Tang \cite[Theorem 6 and Section 6.2]{tang} established a polynomial upper bound, with the later refinement reported there giving exponent $688/413+\varepsilon$. In particular $a_n\ll n^{17/10}$. The question whether $a_n=n+o(n)$ remains distinct from the upper-bound question treated here.
@@ -120,13 +120,22 @@ Moreover $F'(p)=(2p^2+6p+5)/(2p+3)^2>0$ for $p>0$, so $F(p)>F(r)=r$ when $p>r$. 
 
 \clearpage
 \section{Scope and formal verification}
-The attached Lean file uses zero-based terms $a(0)=1,a(1)=2$ and prefix sums $S(j)=\sum_{i<j}a(i)$. Its predicate \texttt{Greedy a S} imposes strict increase, both seeds, the prefix recursion, representation of each later term and minimality among admissible blocks. These conditions agree with the one-based rule under the shift $a(i)=a_{i+1}$. The central declaration is \texttt{Hofstadter423.elementary\_from\_published}. It proves \texttt{ElementaryTarget a} given \texttt{Greedy a S} and \texttt{GlobalPower a (17/10)}. The reported audit lists only \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}; no \texttt{sorryAx} was reported. This is a check of the stated implication, not a machine proof of the external theorem, nor an independent verification of the project operator's log. The ordinary proof here uses a harmonic-sum suffix bound in place of the formally proved dyadic version. The file also contains conditional energy results, which are not claims of this note.
+Let $b$ denote the one-based sequence of Formal Conjectures \cite{formal}, and put
+\[
+ a(n)=b(n+1),\qquad S(j)=\sum_{t<j}a(t).
+\]
+An earlier block $b(u)+\cdots+b(v)$ at stage $n+1$ has $1\le u$, $u+1\le v$, and $v\le n$. Setting $i=u-1$ and $j=v$ gives exactly $S(j)-S(i)$ with $i+2\le j\le n$. The bridge proves that the two greedy rules are equivalent under this correspondence. The least admissible sum exists because the last two positive terms give a candidate. Induction on the agreed initial segment proves uniqueness at every positive index. The official predicate leaves $b(0)$ free. The zero-based sequence and its prefix sums form a unique pair.
+
+Tang's Theorem~6 gives, for each $\delta>0$, a positive $C_\delta$ with $b(n)\le C_\delta n^{4175/2506+\delta}$ for all $n\ge1$. Choosing $\delta=17/10-4175/2506>0$ gives the exact starting hypothesis of V9 after reindexing. The bridge theorem \texttt{standard\_upper\_bound} applies V9 to conclude $b(n)\le C_\varepsilon n^{\sqrt2+\varepsilon}$ for all $n\ge1$. Tang's estimate is a hypothesis of this Lean implication. Its analytic proof remains external.
+
+An \href{https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47551606355}{independent GitHub Actions run} compiled the complete V9 source with Lean 4.37.0-rc2 and checked all 40 explicit axiom reports against the allowlist \texttt{propext}, \texttt{Classical.choice}, and \texttt{Quot.sound}. The accompanying workflow also compiles and audits the separate definition bridge. The ordinary proof uses a harmonic-sum suffix bound in place of the formally proved dyadic version. The conditional energy estimates remain outside the claim of this note.
 
 The exponent $\sqrt2$ is below the explicit exponents in Tang's November revision. An additional general convex-difference-set bound of Cushman, Demeter and Wu \cite{cdw} gives $5/3-\eta$ as the difference-set exponent; using Tang's transfer in Section 5 gives a sequence exponent arbitrarily close to $3/2$. Neither comparison establishes priority. A broader search of recent manuscripts and discussion archives is still required. The original density-one conjecture is not proved.
 
 \paragraph{Acknowledgments and contribution statement.} ChatGPT substantially assisted the derivation, Lean formalization and drafting. The project operator directed the investigation and ran the reported Lean checks. Authorship and independent mathematical review remain pending.
 
 \begin{thebibliography}{9}
+\bibitem{formal} The Formal Conjectures Authors, \href{https://github.com/google-deepmind/formal-conjectures/blob/35e92bf1e2652d59a6f1a104cff7b81d001a6bc8/FormalConjectures/ErdosProblems/423.lean}{Formal Conjectures, Erd\H{o}s Problem 423}, revision \texttt{35e92bf1e265}.
 \bibitem{bloom} T. F. Bloom, Erd\H{o}s Problem 423, \url{https://www.erdosproblems.com/423}.
 \bibitem{oeis} OEIS Foundation, Sequence A005243, \url{https://oeis.org/A005243}.
 \bibitem{tang} Q. Tang, \emph{The Hofstadter consecutive-sum sequence omits infinitely many positive integers}, arXiv:2603.09939v3, 17 November 2026, \url{https://arxiv.org/abs/2603.09939v3}.
