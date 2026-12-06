@@ -46,7 +46,7 @@ theorem standard_upper_bound {b : ℕ → ℕ} (hb : IsHofstadterSeq b) (hTang :
 
 ## Independent compiler verification
 
-GitHub Actions independently compiled the full V9 file on Ubuntu with Lean 4.37.0-rc2 and Mathlib `0c200c9b54fe785fbaeea52be8f47c60245788bc`. All 40 V9 declarations passed the axiom audit. The bridge job separately compiles the new file, checks the two upstream definitions, and audits 14 public declarations. The shared foundational allowlist is `propext`, `Classical.choice`, and `Quot.sound`. The external Tang premise appears in the theorem type. [V9 compiler log](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47551606355) · [Bridge PR checks](https://github.com/yulalabalzlol/hofstadter423-local-density/pull/2/checks)
+GitHub Actions independently compiled the full V9 file on Ubuntu with Lean 4.37.0-rc2 and Mathlib `0c200c9b54fe785fbaeea52be8f47c60245788bc`. All 40 V9 declarations passed the axiom audit. The bridge run compiled the separate Lean file, matched both upstream definitions, and passed all 14 public declaration audits. The shared foundational allowlist is `propext`, `Classical.choice`, and `Quot.sound`. The external Tang premise appears in the theorem type. [V9 compiler log](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47551606355) · [Successful bridge compiler log](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47608316299/job/145951948376)
 
 ## Proof map
 
