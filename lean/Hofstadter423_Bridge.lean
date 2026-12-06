@@ -49,15 +49,15 @@ open Erdos423
 
 def shift (b : ℕ → ℕ) (n : ℕ) : ℕ := b (n + 1)
 
-def prefix (a : ℕ → ℕ) (n : ℕ) : ℕ := ∑ i ∈ range n, a i
+def prefixSum (a : ℕ → ℕ) (n : ℕ) : ℕ := ∑ i ∈ range n, a i
 
 theorem block_iff_prefix (b : ℕ → ℕ) (n m : ℕ) :
     IsConsecutiveBlockSum b (n + 1) m ↔
-    ∃ i j, i + 2 ≤ j ∧ j ≤ n ∧ prefix (shift b) j - prefix (shift b) i = m := by
+    ∃ i j, i + 2 ≤ j ∧ j ≤ n ∧ prefixSum (shift b) j - prefixSum (shift b) i = m := by
   have interval (i j : ℕ) (h : i ≤ j) :
-      prefix (shift b) j - prefix (shift b) i = ∑ t ∈ Icc (i + 1) j, b t := by
+      prefixSum (shift b) j - prefixSum (shift b) i = ∑ t ∈ Icc (i + 1) j, b t := by
     have split := sum_range_add_sum_Ico (shift b) h
-    change prefix (shift b) i + _ = prefix (shift b) j at split
+    change prefixSum (shift b) i + _ = prefixSum (shift b) j at split
     have hs : ∑ t ∈ Ico i j, shift b t = ∑ t ∈ Icc (i + 1) j, b t := by
       unfold shift
       rw [sum_Ico_add']
@@ -75,11 +75,11 @@ theorem block_iff_prefix (b : ℕ → ℕ) (n m : ℕ) :
     exact ⟨i+1, j, by omega, by omega, by omega, hm.symm.trans (interval i j (by omega))⟩
 
 theorem standard_iff_greedy (b : ℕ → ℕ) :
-    IsHofstadterSeq b ↔ Greedy (shift b) (prefix (shift b)) := by
+    IsHofstadterSeq b ↔ Greedy (shift b) (prefixSum (shift b)) := by
   constructor
   · rintro ⟨h1, h2, rule⟩
-    refine ⟨strictMono_nat_of_lt_succ ?_, h1, h2, by simp [prefix],
-      fun k => by simp [prefix, sum_range_succ], ?_, ?_⟩
+    refine ⟨strictMono_nat_of_lt_succ ?_, h1, h2, by simp [prefixSum],
+      fun k => by simp [prefixSum, sum_range_succ], ?_, ?_⟩
     · intro k
       cases k with
       | zero => change b 1 < b 2; omega
@@ -104,11 +104,11 @@ theorem standard_iff_greedy (b : ℕ → ℕ) :
       obtain ⟨i, j, hij, hj, he⟩ := (block_iff_prefix b n m).mp hs
       exact hm.not_ge (h.minimal n m i j hn hij hj he (by simpa [prev] using hp))
 
-theorem greedy_prefix_unique {a S : ℕ → ℕ} (h : Greedy a S) : S = prefix a := by
+theorem greedy_prefix_unique {a S : ℕ → ℕ} (h : Greedy a S) : S = prefixSum a := by
   funext n
   induction n with
-  | zero => simpa [prefix] using h.prefix0
-  | succ n ih => rw [h.step, ih]; simp [prefix, sum_range_succ]
+  | zero => simpa [prefixSum] using h.prefix0
+  | succ n ih => rw [h.step, ih]; simp [prefixSum, sum_range_succ]
 
 private theorem block_congr {a b : ℕ → ℕ} {k m : ℕ}
     (h : ∀ i, 1 ≤ i → i < k → a i = b i) :
@@ -136,25 +136,25 @@ private theorem candidates_nonempty (b : ℕ → ℕ) {k : ℕ} (hk : 3 ≤ k)
 
 private noncomputable def canonical (k : ℕ) : ℕ :=
   if k < 3 then k else
-    sInf (candidates (fun i => if h : i < k then canonical i else 0) k)
+    sInf (candidates (fun i => if _h : i < k then canonical i else 0) k)
 termination_by k
 
 private theorem canonical_step {k : ℕ} (hk : 3 ≤ k) :
     canonical k = sInf (candidates canonical k) := by
   conv_lhs => rw [canonical]
-  rw [if_neg (by omega)]
+  rw [ite_eq_right (by omega)]
   congr 1
   ext m
   change (_ < m ∧ _) ↔ (_ < m ∧ _)
-  simp only [dif_pos (show k-1 < k by omega)]
-  exact and_congr_right fun _ => block_congr (fun i _ hi => dif_pos hi)
+  simp only [dite_eq_left (show k-1 < k by omega)]
+  exact and_congr_right fun _ => block_congr (fun i _ hi => dite_eq_left hi)
 
 private theorem canonical_pos (k : ℕ) : 1 ≤ k → 0 < canonical k := by
   induction k using Nat.strong_induction_on with
-  | h k ih =>
+  | ind k ih =>
     intro hk
     by_cases hsmall : k < 3
-    · rw [canonical, if_pos hsmall]; omega
+    · rw [canonical, ite_eq_left hsmall]; omega
     · have hn := candidates_nonempty canonical (by omega : 3 ≤ k) (ih (k-2) (by omega) (by omega))
       have hm := Nat.sInf_mem hn
       rw [canonical_step (by omega : 3 ≤ k)]
@@ -174,7 +174,7 @@ theorem standard_exists : ∃ b : ℕ → ℕ, IsHofstadterSeq b := by
 theorem standard_unique_pos {b c : ℕ → ℕ} (hb : IsHofstadterSeq b)
     (hc : IsHofstadterSeq c) (n : ℕ) : 1 ≤ n → b n = c n := by
   induction n using Nat.strong_induction_on with
-  | h n ih =>
+  | ind n ih =>
     intro hn
     by_cases h1 : n = 1
     · subst n; exact hb.1.trans hc.1.symm
@@ -190,16 +190,29 @@ theorem standard_unique_pos {b c : ℕ → ℕ} (hb : IsHofstadterSeq b)
     · exact h
     · exact False.elim (bm _ (by omega) h ((same _).mpr cg))
 
+/-- Each choice of the unused zeroth value gives a unique total representative. -/
+theorem standard_exists_unique_with_zero (z : ℕ) :
+    ∃! b : ℕ → ℕ, b 0 = z ∧ IsHofstadterSeq b := by
+  obtain ⟨b, hb⟩ := standard_exists
+  let c : ℕ → ℕ := Nat.casesOn · z (shift b)
+  have hc : IsHofstadterSeq c := (standard_iff_greedy c).mpr ((standard_iff_greedy b).mp hb)
+  refine ⟨c, ⟨rfl, hc⟩, ?_⟩
+  rintro d ⟨hd0, hd⟩
+  funext n
+  cases n with
+  | zero => exact hd0
+  | succ n => exact standard_unique_pos hd hc (n+1) (by omega)
+
 theorem greedy_exists_unique : ∃! p : (ℕ → ℕ) × (ℕ → ℕ), Greedy p.1 p.2 := by
   obtain ⟨b, hb⟩ := standard_exists
-  refine ⟨(shift b, prefix (shift b)), (standard_iff_greedy b).mp hb, ?_⟩
+  refine ⟨(shift b, prefixSum (shift b)), (standard_iff_greedy b).mp hb, ?_⟩
   rintro ⟨a,S⟩ h
   change Greedy a S at h
   have hs := greedy_prefix_unique h
   let c : ℕ → ℕ := Nat.casesOn · 0 a
   have hc : IsHofstadterSeq c := (standard_iff_greedy c).mpr (hs ▸ h)
   have ha : a = shift b := funext fun n => standard_unique_pos hc hb (n+1) (by omega)
-  exact Prod.ext ha (hs.trans (congrArg prefix ha))
+  exact Prod.ext ha (hs.trans (congrArg prefixSum ha))
 
 def TangBound (b : ℕ → ℕ) : Prop :=
   ∀ δ : ℝ, 0 < δ → ∃ C : ℝ, 0 < C ∧ ∀ n : ℕ, 1 ≤ n →
@@ -226,13 +239,14 @@ theorem standard_upper_bound {b : ℕ → ℕ} (hb : IsHofstadterSeq b) (hTang :
 #print axioms Erdos423.IsConsecutiveBlockSum
 #print axioms Erdos423.IsHofstadterSeq
 #print axioms shift
-#print axioms prefix
+#print axioms prefixSum
 #print axioms TangBound
 #print axioms block_iff_prefix
 #print axioms standard_iff_greedy
 #print axioms greedy_prefix_unique
 #print axioms standard_exists
 #print axioms standard_unique_pos
+#print axioms standard_exists_unique_with_zero
 #print axioms greedy_exists_unique
 #print axioms tang_to_globalPower
 #print axioms standard_upper_bound
