@@ -19,9 +19,9 @@ for name, digest in upstream.items():
 
 expected = {f"Erdos423.{name}" for name in upstream}
 expected.update("Hofstadter423." + name for name in (
-    "shift", "prefix", "TangBound", "block_iff_prefix", "standard_iff_greedy",
+    "shift", "prefixSum", "TangBound", "block_iff_prefix", "standard_iff_greedy",
     "greedy_prefix_unique", "standard_exists", "standard_unique_pos",
-    "greedy_exists_unique", "tang_to_globalPower", "standard_upper_bound",
+    "standard_exists_unique_with_zero", "greedy_exists_unique", "tang_to_globalPower", "standard_upper_bound",
 ))
 allowed = {"propext", "Classical.choice", "Quot.sound"}
 seen = set()
