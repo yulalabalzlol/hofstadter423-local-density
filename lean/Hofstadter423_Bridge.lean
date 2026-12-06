@@ -60,11 +60,7 @@ theorem block_iff_prefix (b : ℕ → ℕ) (n m : ℕ) :
     change prefixSum (shift b) i + _ = prefixSum (shift b) j at split
     have hs : ∑ t ∈ Ico i j, shift b t = ∑ t ∈ Icc (i + 1) j, b t := by
       unfold shift
-      rw [sum_Ico_add']
-      congr 1
-      ext x
-      simp only [mem_Ico, mem_Icc]
-      omega
+      rw [sum_Ico_add', Ico_add_one_right_eq_Icc]
     rw [← hs]
     omega
   constructor
@@ -194,7 +190,7 @@ theorem standard_unique_pos {b c : ℕ → ℕ} (hb : IsHofstadterSeq b)
 theorem standard_exists_unique_with_zero (z : ℕ) :
     ∃! b : ℕ → ℕ, b 0 = z ∧ IsHofstadterSeq b := by
   obtain ⟨b, hb⟩ := standard_exists
-  let c : ℕ → ℕ := Nat.casesOn · z (shift b)
+  let c : ℕ → ℕ := fun n => Nat.casesOn (motive := fun _ => ℕ) n z (shift b)
   have hc : IsHofstadterSeq c := (standard_iff_greedy c).mpr ((standard_iff_greedy b).mp hb)
   refine ⟨c, ⟨rfl, hc⟩, ?_⟩
   rintro d ⟨hd0, hd⟩
@@ -209,8 +205,9 @@ theorem greedy_exists_unique : ∃! p : (ℕ → ℕ) × (ℕ → ℕ), Greedy p
   rintro ⟨a,S⟩ h
   change Greedy a S at h
   have hs := greedy_prefix_unique h
-  let c : ℕ → ℕ := Nat.casesOn · 0 a
-  have hc : IsHofstadterSeq c := (standard_iff_greedy c).mpr (hs ▸ h)
+  let c : ℕ → ℕ := fun n => Nat.casesOn (motive := fun _ => ℕ) n 0 a
+  have gh : Greedy a (prefixSum a) := hs ▸ h
+  have hc : IsHofstadterSeq c := (standard_iff_greedy c).mpr gh
   have ha : a = shift b := funext fun n => standard_unique_pos hc hb (n+1) (by omega)
   exact Prod.ext ha (hs.trans (congrArg prefixSum ha))
 
