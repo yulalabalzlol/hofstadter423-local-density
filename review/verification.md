@@ -46,7 +46,7 @@ theorem standard_upper_bound {b : ℕ → ℕ} (hb : IsHofstadterSeq b) (hTang :
 
 ## Independent compiler verification
 
-GitHub Actions independently compiled the full V9 file on Ubuntu with Lean 4.37.0-rc2 and Mathlib `0c200c9b54fe785fbaeea52be8f47c60245788bc`. All 40 V9 declarations passed the axiom audit. The bridge run compiled the separate Lean file, matched both upstream definitions, and passed all 14 public declaration audits. The shared foundational allowlist is `propext`, `Classical.choice`, and `Quot.sound`. The external Tang premise appears in the theorem type. [V9 compiler log](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47551606355) · [Successful bridge compiler log](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47608316299/job/145951948376)
+The [successful main-branch run](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47609253182) at `a1dc09a` compiled both files on Ubuntu with Lean 4.37.0-rc2 and Mathlib `0c200c9b54fe785fbaeea52be8f47c60245788bc`. It matched both standard definitions and passed all 54 axiom audits (40 V9 and 14 bridge). Version 1.0 preserves both Lean files. The shared foundational allowlist is `propext`, `Classical.choice`, and `Quot.sound`. The external Tang premise appears in the theorem type. [V9 compiler log](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47551606355) · [Successful bridge compiler log](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/runs/47608316299/job/145951948376)
 
 ## Proof map
 
@@ -66,13 +66,12 @@ The manuscript uses the elementary harmonic-sum bound for suffix selection; the 
 ## Novelty review
 
 - Tang v3 and the later Sothanaphan refinement are explicit benchmarks. Cushman–Demeter–Wu arXiv:2608.12316v3 gives a convex difference-set exponent of 5/3 minus an arbitrarily small loss; Tang's transfer formula gives 3/2 plus an arbitrarily small loss. The proposed sqrt(2) exponent improves these benchmarks.
-- Search the complete Erdős #423 discussion archive and other current manuscripts for prior local-density bootstraps. Direct access to the original problem and forum pages was unsuccessful during this review, although indexed search snippets and the problem mirror were available. Novelty is NOT established.
-- Review whether the proposed argument is independently interesting and whether related work must be cited, including new consecutive-sums papers.
+- The [problem page](https://www.erdosproblems.com/423) links to a [growth argument and source notes](https://github.com/1337isnot1337/solved-conjectures/tree/84e33a2539f3d0fc9b04671f48bfc6dc4f20c8cb/results/erdos-423-hofstadter) dated 11 December 2026. They cite version 0.3 and report the stronger exponent (5+√517)/20 + ε via additive energy. This project has not verified that claim. No best-known bound or priority is claimed.
+- Independent mathematical review and novelty assessment remain pending.
 
 ## Reproduction before dissemination
 
-- [x] Reproduce V9 with the recorded Lean toolchain and Mathlib commit on GitHub Actions.
-- [x] Record the full compiler output and version information in the linked GitHub Actions job.
-- [ ] Ask an independent mathematician to review the ordinary proof and priority.
-- [ ] Review authorship, AI disclosure and license before posting.
-- [ ] Do not describe the density-one conjecture or the energy-assisted bound as solved.
+- [x] Compile V9 and the bridge and audit all 54 declarations on GitHub Actions.
+- [x] Identify Gerard Chang as author and disclose the contributions of ChatGPT and Codex.
+- [ ] Obtain independent mathematical review and check the surrounding literature.
+- [ ] Confirm the publication license and submission details with the author.
