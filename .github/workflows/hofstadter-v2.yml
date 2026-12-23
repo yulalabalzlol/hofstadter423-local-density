@@ -1,0 +1,31 @@
+name: Hofstadter v2 verification
+on:
+  workflow_dispatch:
+  pull_request:
+    paths: ['v2/**', '.github/workflows/hofstadter-v2.yml']
+  push:
+    paths: ['v2/**', '.github/workflows/hofstadter-v2.yml']
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: v2
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          persist-credentials: false
+      - name: Install elan
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y elan
+          elan toolchain install "$(cat lean-toolchain)"
+      - name: Fetch pinned Mathlib release
+        run: |
+          lake update
+          lake exe cache get
+      - name: Replay Lean and exact tests
+        run: bash scripts/verify.sh

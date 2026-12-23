@@ -1,5 +1,11 @@
 # Hofstadter consecutive-sum sequence — local-density bootstrap
 
+## Version 2.0.0-rc1 · draft for review
+
+[Restricted differences and the growth of Hofstadter’s consecutive-sum sequence](v2/Hofstadter423_v2_RC1.pdf) derives exponent 18/13 plus an arbitrary positive loss using two convex moment estimates from Cushman, Demeter and Wu. [Lean verifies the reduction](v2/review/verification.md) with those estimates explicit. The density-one conjecture remains open in this work. The [v2 project](v2/README.md) uses its own Lean 4.24.0 environment.
+
+## Version 1.0 · archived research note
+
 [![Lean verification](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/workflows/lean.yml/badge.svg?branch=main)](https://github.com/yulalabalzlol/hofstadter423-local-density/actions/workflows/lean.yml)
 
 **Version 1.0 · Gerard Chang · 17 December 2026**
