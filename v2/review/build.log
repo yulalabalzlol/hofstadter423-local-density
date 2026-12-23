@@ -1,0 +1,45 @@
+'Hof423.squareFibres' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.momentEquiv' depends on axioms: [propext, Quot.sound]
+'Hof423.gramEquiv' depends on axioms: [propext, Quot.sound]
+'Hof423.restricted' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.lagStrict' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Band.count' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.retainedGram' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.fromGraph' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.closed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.double' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.growth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.grid' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.localFourth' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.starter' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.growthOfScales' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.assemble' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.highBlocks' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.growthOfFinite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.forwardCount' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.growthOfPrefix' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.momentLag' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.sixEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.cubeEq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.restrictedMoment' depends on axioms: [propext, Classical.choice, Quot.sound]
+def Hof423.ConvexMoments : Prop :=
+∀ (θ : ℝ),
+  0 < θ →
+    ∃ N,
+      ∀ (m : ℕ),
+        N ≤ m →
+          ∀ (z : ℕ → ℤ),
+            StrictMono z →
+              (StrictMono fun i => z (i + 1) - z i) →
+                ∑ t ∈ diffs (range m) z, mult (range m) z t ^ 3 ≤ ↑m ^ (3 + θ) ∧ tripleEnergy (range m) z ≤ ↑m ^ (4 + θ)
+theorem Hof423.Greedy.growthOfMoments : ∀ {a : ℕ → ℕ},
+  Greedy a → ConvexMoments → ∀ (ε : ℝ), 0 < ε → ∃ N, ∀ (n : ℕ), N ≤ n → ↑(a n) ≤ ↑n ^ (18 / 13 + ε) :=
+fun {a} g cdw ε he => Greedy.growthOfPrefix g (Greedy.prefixOfMoments g cdw) ε he
+'Hof423.Greedy.growthOfMoments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.hof_greedy' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.Greedy.unique' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Hof423.hof_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+theorem Hof423.hof_growth : ConvexMoments → ∀ (ε : ℝ), 0 < ε → ∃ N, ∀ (n : ℕ), N ≤ n → ↑(hof n) ≤ ↑n ^ (18 / 13 + ε) :=
+fun cdw ε he => Greedy.growthOfMoments hof_greedy cdw ε he
+'Hof423.hof_growth' depends on axioms: [propext, Classical.choice, Quot.sound]

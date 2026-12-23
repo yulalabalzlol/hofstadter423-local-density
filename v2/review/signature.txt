@@ -1,0 +1,28 @@
+structure Hof423.Greedy (a : ℕ → ℕ) : Prop
+number of parameters: 1
+fields:
+  Hof423.Greedy.zero : a 0 = 0
+  Hof423.Greedy.one : a 1 = 1
+  Hof423.Greedy.two : a 2 = 2
+  Hof423.Greedy.least : ∀ (k : ℕ), 2 ≤ k → IsLeast {b | available a k b} (a (k + 1))
+constructor:
+  Hof423.Greedy.mk {a : ℕ → ℕ} (zero : a 0 = 0) (one : a 1 = 1) (two : a 2 = 2)
+    (least : ∀ (k : ℕ), 2 ≤ k → IsLeast {b | available a k b} (a (k + 1))) : Greedy a
+def Hof423.available : (ℕ → ℕ) → ℕ → ℕ → Prop :=
+fun a k b => a k < b ∧ ∃ i j, i + 2 ≤ j ∧ j ≤ k ∧ b = pref a j - pref a i
+def Hof423.ConvexMoments : Prop :=
+∀ (θ : ℝ),
+  0 < θ →
+    ∃ N,
+      ∀ (m : ℕ),
+        N ≤ m →
+          ∀ (z : ℕ → ℤ),
+            StrictMono z →
+              (StrictMono fun i => z (i + 1) - z i) →
+                ∑ t ∈ diffs (Finset.range m) z, mult (Finset.range m) z t ^ 3 ≤ ↑m ^ (3 + θ) ∧
+                  tripleEnergy (Finset.range m) z ≤ ↑m ^ (4 + θ)
+def Hof423.tripleEnergy : Finset ℕ → (ℕ → ℤ) → ℝ :=
+fun s z => ∑ a ∈ s, ∑ u ∈ s, ∑ b ∈ s, ∑ v ∈ s, ∑ i ∈ s, ∑ j ∈ s, if z a + z v + z j = z u + z b + z i then 1 else 0
+theorem Hof423.hof_growth : ConvexMoments → ∀ (ε : ℝ), 0 < ε → ∃ N, ∀ (n : ℕ), N ≤ n → ↑(hof n) ≤ ↑n ^ (18 / 13 + ε) :=
+fun cdw ε he => Greedy.growthOfMoments hof_greedy cdw ε he
+'Hof423.hof_growth' depends on axioms: [propext, Classical.choice, Quot.sound]

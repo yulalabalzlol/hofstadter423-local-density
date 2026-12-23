@@ -1,0 +1,5 @@
+Exhaustive normalized small set / nonempty shift subset pairs 20683
+Grid, window and suffix checks passed.
+Total positive-mass checks 20834
+Greedy terms 400 last term 498 blocks 4528 lags 2132
+All assertions passed.
